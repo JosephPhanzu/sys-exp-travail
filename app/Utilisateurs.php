@@ -3,16 +3,15 @@
 namespace App;
 class Utilisateurs extends Database {
 
-    protected static $table = 'utilisateurs';
-    protected static $nom, $prenom, $email, $telephone, $mdp, $role;
+    protected static $table = 'users';
+    protected static $nom, $prenom, $email, $mdp, $role;
     protected static $config;
 
-    public function __construct($nom = null, $prenom = null, $email = null, $telephone = null, $mdp = null, $role = null) {
+    public function __construct($nom = null, $prenom = null, $email = null, $mdp = null, $role = null) {
 
         self::$nom = $nom;
         self::$prenom = $prenom;
         self::$email = $email;
-        self::$telephone = $telephone;
         self::$mdp = $mdp;
         self::$role = $role;
 
@@ -37,9 +36,9 @@ class Utilisateurs extends Database {
 
     public static function existNoData (){
 
-        $params = 'telephone = :telephone';
+        $params = 'email = :email';
         $data = [
-            'telephone' => self::$telephone
+            'email' => self::$email
         ];
         return self::findByParamsNoData(self::$table, $params, $data);
     }
@@ -58,7 +57,6 @@ class Utilisateurs extends Database {
             'nom' => self::$nom,
             'prenom' => self::$prenom,
             'email' => self::$email,
-            'telephone' => self::$telephone,
             'mdp' => password_hash(password: self::$mdp, algo: PASSWORD_BCRYPT),
             'role' => self::$role,
             'code' => bin2hex(random_bytes(16)),

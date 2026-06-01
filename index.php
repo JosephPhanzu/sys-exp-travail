@@ -28,17 +28,20 @@ $routesGetMethode = [
     '/login' => __DIR__ . '/views/login.html',
     '/register' => __DIR__ . '/views/register.html',
     '/dashboard' => __DIR__ . '/views/home/dashboard.php',
-    '/abonnes'=> __DIR__ . '/views/abonne/abonne.php',
-    '/consommation' => __DIR__ . '/views/conso/conso.php',
-    '/factures' => __DIR__ . '/views/facture/facture.php',
+    '/consultation' => __DIR__ . '/views/consultation/consultation.php',
+    '/historique' => __DIR__ . '/views/historique/historique.php',
+    '/problems' => __DIR__ . '/views/probleme/probleme.php',
+    '/regles' => __DIR__ . '/views/regle/regle.php',
     '/parametres' => __DIR__ . '/views/parametres/parametres.php',
     '/paiements' => __DIR__ . '/views/paiement/paiement.php',
+    '/info_abonne' => __DIR__ . '/views/abonne/info_abonne.php',
     
     // Route for Datas
     '/deconnexion' => __DIR__ . '/scripts/deconnexion.php',
-    '/get_conso' => __DIR__ . '/scripts/consommation/get_conso.php',
-    '/get_abonnes' => __DIR__ . '/scripts/abonne/get_abonnes.php',
-    '/get_facture' => __DIR__ . '/scripts/consommation/get_facture.php',
+    '/get_problemes' => __DIR__ . '/scripts/probleme/get_probleme.php',
+    '/get_articles' => __DIR__ . '/scripts/article/get_article.php',
+    '/get_precautions' => __DIR__ . '/scripts/precaution/get_precaution.php',
+    '/get_regles' => __DIR__ . '/scripts/regle/get_regle.php',
     '/get_paiement' => __DIR__ . '/scripts/paiement/get_paiement.php',
 
 ];
@@ -46,10 +49,10 @@ $routesGetMethode = [
 $routesPostMethod = [
 
     '/login' => __DIR__ . '/scripts/users/login.php',
-    '/add_abonne' => __DIR__ . '/scripts/abonne/add_abonne.php',
-    '/add_conso' => __DIR__ . '/scripts/consommation/add_conso.php',
-    '/add_employe'=> __DIR__ . '/scripts/employe/add_employe.php',
-    '/add_paiement' => __DIR__ . '/scripts/paiement/add_paiement.php',
+    '/add_probleme' => __DIR__ . '/scripts/probleme/add_probleme.php',
+    '/add_article' => __DIR__ . '/scripts/article/add_article.php',
+    '/add_precaution' => __DIR__ . '/scripts/precaution/add_precaution.php',
+    '/add_regle' => __DIR__ . '/scripts/regle/add_regle.php',
 
     '/delete'=> __DIR__ . '/scripts/GenFunc/delete.php',
 ];

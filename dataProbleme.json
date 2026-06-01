@@ -1,0 +1,67 @@
+[
+  {
+    "categorie": "Droit au travail",
+    "titre": "Discrimination liée à l'âge ou à l'aptitude",
+    "description": "Un travailleur a été écarté, refusé ou maintenu à l'écart d'un emploi en raison de son âge ou de son état de santé sans justification légale ni évaluation médicale appropriée."
+  },
+  {
+    "categorie": "Travail forcé",
+    "titre": "Travail effectué sous contrainte",
+    "description": "Des travailleurs sont soumis à des menaces, pressions ou restrictions de liberté les empêchant de quitter volontairement leur emploi."
+  },
+  {
+    "categorie": "Travail forcé",
+    "titre": "Absence de consentement libre du travailleur",
+    "description": "La relation de travail a été établie sans consentement libre et éclairé du travailleur ou sans contrat clairement accepté."
+  },
+  {
+    "categorie": "Protection des enfants",
+    "titre": "Présence de travail des enfants",
+    "description": "Des enfants sont employés ou participent à des activités professionnelles interdites ou incompatibles avec leur âge."
+  },
+  {
+    "categorie": "Protection des enfants",
+    "titre": "Affectation d'enfants à des travaux dangereux",
+    "description": "Des mineurs sont exposés à des tâches dangereuses, insalubres ou susceptibles de nuire à leur santé, leur sécurité ou leur moralité."
+  },
+  {
+    "categorie": "Emploi des mineurs",
+    "titre": "Engagement irrégulier d'un mineur de moins de 15 ans",
+    "description": "Un mineur de moins de 15 ans a été recruté sans autorisation du Président du Tribunal de Paix et sans avis psycho-médical requis."
+  },
+  {
+    "categorie": "Emploi des mineurs",
+    "titre": "Absence de justificatifs pour l'emploi d'un mineur",
+    "description": "Les documents légaux autorisant l'emploi d'un mineur ne sont pas disponibles ou ne sont pas conservés dans son dossier."
+  },
+  {
+    "categorie": "Emploi des mineurs",
+    "titre": "Affectation d'un mineur à des travaux non autorisés",
+    "description": "Un travailleur âgé de 16 à moins de 18 ans exécute des tâches dangereuses, pénibles ou interdites par la réglementation."
+  },
+  {
+    "categorie": "Vérification de l'âge",
+    "titre": "Âge du travailleur non vérifié",
+    "description": "L'employeur n'a pas procédé à la vérification de l'âge du travailleur à l'aide des documents légaux requis."
+  },
+  {
+    "categorie": "Vérification de l'âge",
+    "titre": "Recrutement irrégulier de mineur",
+    "description": "Un mineur a été recruté sans respect des procédures prévues par la loi et les documents justificatifs requis."
+  },
+  {
+    "categorie": "Contrat de travail",
+    "titre": "Absence de contrat de travail",
+    "description": "La relation de travail n'est pas formalisée par un contrat précisant les fonctions, la rémunération et les obligations des parties."
+  },
+  {
+    "categorie": "Contrat de travail",
+    "titre": "Travail dissimulé",
+    "description": "Une personne exerce une activité salariée sans déclaration officielle ni formalisation de la relation de travail."
+  },
+  {
+    "categorie": "Contrat de travail",
+    "titre": "Relation de travail ambiguë",
+    "description": "Les responsabilités, conditions d'emploi ou liens de subordination entre l'employeur et le travailleur ne sont pas clairement définis."
+  }
+]

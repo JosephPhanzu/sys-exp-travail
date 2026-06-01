@@ -6,7 +6,7 @@
         private static $instance = null;
         private static $config = [
             'host' => 'localhost',
-            'dbname' => 'snel_db',
+            'dbname' => 'bdd_epert_travail',
             'username' => 'root',
             'password' => ''
         ];

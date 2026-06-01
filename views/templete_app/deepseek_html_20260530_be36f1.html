@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Administration - Système Expert Droit du Travail | Alpine.js</title>
+    <!-- Tailwind CSS + Font Awesome + Alpine.js -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a',
+                        secondary: '#4f46e5',
+                        accent: '#6366f1',
+                        danger: '#dc2626',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.2s ease-out',
+                        'pulse-slow': 'pulse 2s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(10px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { transition: background-color 0.3s; }
+        .modal-transition { transition: opacity 0.2s, transform 0.2s; }
+        .toast-notification { animation: slideUp 0.3s ease-out; }
+        .sidebar-item.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .dark .sidebar-item.active {
+            background-color: #6366f1;
+        }
+        .card-hover {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        .dark ::-webkit-scrollbar-thumb { background: #4f46e5; }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 font-sans antialiased" x-data="adminApp()" x-init="init()" :class="{ 'dark': darkMode }" x-cloak>
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar Admin -->
+        <aside id="sidebar" class="w-72 bg-white dark:bg-gray-800 shadow-xl flex-shrink-0 transition-all duration-300 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full overflow-y-auto">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-r from-primary to-secondary flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-white text-xl"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-xl text-gray-800 dark:text-white">Admin<span class="text-secondary">Expert</span></span>
+                    <p class="text-xs text-gray-500">Panel d'administration</p>
+                </div>
+            </div>
+            <nav class="flex-1 py-6 px-4 space-y-2">
+                <a href="#" @click.prevent="currentSection = 'dashboard'" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg transition" :class="currentSection === 'dashboard' ? 'active' : 'text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-gray-700'">
+                    <i class="fas fa-tachometer-alt w-5"></i> <span>Tableau de bord</span>
+                </a>
+                <a href="#" @click.prevent="currentSection = 'problems'" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg transition" :class="currentSection === 'problems' ? 'active' : 'text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-gray-700'">
+                    <i class="fas fa-gavel w-5"></i> <span>Gestion des problèmes</span>
+                </a>
+                <a href="#" @click.prevent="currentSection = 'rules'" class="sidebar-item flex items-center gap-3 px-4 py-3 rounded-lg transition" :class="currentSection === 'rules' ? 'active' : 'text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-gray-700'">
+                    <i class="fas fa-link w-5"></i> <span>Règles & Liaisons</span>
+                </a>
+                <hr class="my-4 border-gray-200 dark:border-gray-700">
+                <a href="#" @click.prevent="logout" class="flex items-center gap-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition">
+                    <i class="fas fa-sign-out-alt w-5"></i> <span>Déconnexion</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-500 text-center">
+                <i class="fas fa-database"></i> Base de connaissances v2.0
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 py-4 px-6 flex justify-between items-center">
+                <h1 class="text-xl font-bold text-gray-800 dark:text-white" x-text="pageTitle"></h1>
+                <div class="flex items-center gap-4">
+                    <button @click="toggleDarkMode" class="text-gray-600 dark:text-gray-300 text-xl">
+                        <i class="fas fa-moon" x-show="!darkMode"></i>
+                        <i class="fas fa-sun" x-show="darkMode"></i>
+                    </button>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center text-indigo-700 font-bold">AD</div>
+                        <div class="hidden sm:block">
+                            <p class="text-sm font-medium dark:text-white">Dr. Expert</p>
+                            <p class="text-xs text-gray-500">Administrateur système</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main class="flex-1 overflow-y-auto p-6">
+                
+
+                
+
+                
+            </main>
+        </div>
+    </div>
+
+    
+
+    <script>
+        function adminApp() {
+            return {
+                // État
+                darkMode: localStorage.getItem('darkModeAdmin') === 'true',
+                currentSection: 'dashboard',
+                
+                // Données
+                problemsDB: [
+                    { id: 1, category: "Licenciement", title: "Licenciement abusif", description: "Licenciement sans cause réelle et sérieuse" },
+                    { id: 2, category: "Congés", title: "Refus de congés payés", description: "L'employeur refuse vos congés sans motif" },
+                    { id: 3, category: "Salaire", title: "Heures supplémentaires non payées", description: "Non-paiement des heures sup" },
+                    { id: 4, category: "Contrat", title: "CDI vs CDD abusif", description: "Requalification possible" }
+                ],
+                
+                articlesDB: [
+                    { id: 101, title: "Article L1235-3", content: "Indemnité pour licenciement sans cause réelle et sérieuse : minimum 6 mois de salaire." },
+                    { id: 102, title: "Article L3141-3", content: "Droit à congés payés : 2,5 jours ouvrables par mois." },
+                    { id: 103, title: "Article L3121-28", content: "Majoration heures supplémentaires : 25% puis 50%." },
+                    { id: 104, title: "Article L1242-1", content: "CDD ne peut pourvoir un emploi permanent." }
+                ],
+                
+                precautionsDB: [
+                    { id: 201, text: "Rassemblez toutes les preuves écrites (lettre, emails)." },
+                    { id: 202, text: "Saisissez le Conseil de Prud'hommes dans les 12 mois." },
+                    { id: 203, text: "Conservez un décompte précis des heures effectuées." },
+                    { id: 204, text: "Demandez la requalification en CDI devant les prud'hommes." }
+                ],
+                
+                rulesDB: [
+                    { problemId: 1, articleId: 101, precautionId: 201 },
+                    { problemId: 2, articleId: 102, precautionId: 202 },
+                    { problemId: 3, articleId: 103, precautionId: 203 },
+                    { problemId: 4, articleId: 104, precautionId: 204 }
+                ],
+                
+                // Modals state
+                problemModalOpen: false,
+                ruleModalOpen: false,
+                editingProblem: null,
+                
+                // Formulaires
+                problemForm: { category: '', title: '', description: '' },
+                newRule: { problemId: '', articleId: '', precautionId: '' },
+                
+                // Computed
+                get pageTitle() {
+                    const titles = { dashboard: "Tableau de bord administrateur", problems: "Gestion des problèmes", rules: "Règles & Liaisons" };
+                    return titles[this.currentSection] || "Administration";
+                },
+                
+                // Helpers
+                getProblemTitle(id) {
+                    const p = this.problemsDB.find(p => p.id === id);
+                    return p ? p.title : "?";
+                },
+                
+                getArticleTitle(id) {
+                    const a = this.articlesDB.find(a => a.id === id);
+                    return a ? a.title : "?";
+                },
+                
+                getPrecautionText(id) {
+                    const p = this.precautionsDB.find(p => p.id === id);
+                    return p ? p.text : "?";
+                },
+                
+                showToast(message, type = "success") {
+                    const toast = document.createElement('div');
+                    toast.className = `fixed bottom-6 right-6 z-50 px-5 py-3 rounded-lg shadow-lg text-white ${type === 'success' ? 'bg-green-600' : 'bg-red-600'} toast-notification flex items-center gap-2`;
+                    toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> ${message}`;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 3000);
+                },
+                
+                // Dark mode
+                toggleDarkMode() {
+                    this.darkMode = !this.darkMode;
+                    localStorage.setItem('darkModeAdmin', this.darkMode);
+                },
+                
+                // Problem CRUD
+                openProblemModal(problem = null) {
+                    if (problem) {
+                        this.editingProblem = problem;
+                        this.problemForm = { ...problem };
+                    } else {
+                        this.editingProblem = null;
+                        this.problemForm = { category: '', title: '', description: '' };
+                    }
+                    this.problemModalOpen = true;
+                },
+                
+                editProblem(problem) {
+                    this.openProblemModal(problem);
+                },
+                
+                saveProblem() {
+                    if (!this.problemForm.category || !this.problemForm.title) {
+                        this.showToast("Catégorie et titre requis", "error");
+                        return;
+                    }
+                    
+                    if (this.editingProblem) {
+                        const index = this.problemsDB.findIndex(p => p.id === this.editingProblem.id);
+                        if (index !== -1) {
+                            this.problemsDB[index] = { ...this.problemsDB[index], ...this.problemForm };
+                            this.showToast("Problème modifié");
+                        }
+                    } else {
+                        const newId = Math.max(...this.problemsDB.map(p => p.id), 0) + 1;
+                        this.problemsDB.push({ id: newId, ...this.problemForm });
+                        this.showToast("Problème ajouté");
+                    }
+                    this.problemModalOpen = false;
+                },
+                
+                deleteProblem(id) {
+                    if (confirm("Supprimer ce problème ?")) {
+                        this.problemsDB = this.problemsDB.filter(p => p.id !== id);
+                        this.rulesDB = this.rulesDB.filter(r => r.problemId !== id);
+                        this.showToast("Problème supprimé");
+                    }
+                },
+                
+                // Rule CRUD
+                openRuleModal() {
+                    this.newRule = { problemId: '', articleId: '', precautionId: '' };
+                    this.ruleModalOpen = true;
+                },
+                
+                saveRule() {
+                    if (!this.newRule.problemId || !this.newRule.articleId || !this.newRule.precautionId) {
+                        this.showToast("Veuillez sélectionner tous les champs", "error");
+                        return;
+                    }
+                    
+                    if (this.rulesDB.some(r => r.problemId === this.newRule.problemId)) {
+                        this.showToast("Ce problème a déjà une règle", "error");
+                        return;
+                    }
+                    
+                    this.rulesDB.push({ ...this.newRule });
+                    this.showToast("Règle ajoutée avec succès");
+                    this.ruleModalOpen = false;
+                },
+                
+                deleteRule(problemId) {
+                    if (confirm("Supprimer cette liaison ?")) {
+                        this.rulesDB = this.rulesDB.filter(r => r.problemId !== problemId);
+                        this.showToast("Liaison supprimée");
+                    }
+                },
+                
+                // Gestion rapide articles et précautions
+                quickAddToRule(article) {
+                    this.newRule.articleId = article.id;
+                    this.showToast(`Article "${article.title}" sélectionné pour la règle`);
+                },
+                
+                quickAddPrecautionToRule(precaution) {
+                    this.newRule.precautionId = precaution.id;
+                    this.showToast(`Précaution sélectionnée pour la règle`);
+                },
+                
+                addNewArticle() {
+                    const title = prompt("Titre de l'article (ex: Article L1234-1)");
+                    const content = prompt("Contenu de l'article");
+                    if (title && content) {
+                        const newId = Math.max(...this.articlesDB.map(a => a.id), 100) + 1;
+                        this.articlesDB.push({ id: newId, title, content });
+                        this.showToast("Article ajouté");
+                    }
+                },
+                
+                addNewPrecaution() {
+                    const text = prompt("Texte de la précaution:");
+                    if (text) {
+                        const newId = Math.max(...this.precautionsDB.map(p => p.id), 200) + 1;
+                        this.precautionsDB.push({ id: newId, text });
+                        this.showToast("Précaution ajoutée");
+                    }
+                },
+                
+                // Logout
+                logout() {
+                    localStorage.removeItem('isLoggedIn');
+                    alert("Déconnexion. Redirection vers login.");
+                    window.location.href = 'login.html';
+                },
+                
+                // Initialisation
+                init() {
+                    // Sauvegarder les données dans localStorage pour persistance
+                    if (localStorage.getItem('problemsDB')) {
+                        this.problemsDB = JSON.parse(localStorage.getItem('problemsDB'));
+                        this.articlesDB = JSON.parse(localStorage.getItem('articlesDB'));
+                        this.precautionsDB = JSON.parse(localStorage.getItem('precautionsDB'));
+                        this.rulesDB = JSON.parse(localStorage.getItem('rulesDB'));
+                    }
+                    
+                    // Watcher pour persister les données
+                    this.$watch('problemsDB', val => localStorage.setItem('problemsDB', JSON.stringify(val)));
+                    this.$watch('articlesDB', val => localStorage.setItem('articlesDB', JSON.stringify(val)));
+                    this.$watch('precautionsDB', val => localStorage.setItem('precautionsDB', JSON.stringify(val)));
+                    this.$watch('rulesDB', val => localStorage.setItem('rulesDB', JSON.stringify(val)));
+                }
+            };
+        }
+    </script>
+</body>
+</html>

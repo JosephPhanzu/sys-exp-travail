@@ -36,8 +36,8 @@ function dateToFrench($date, $format)
 	}
 
 	function securisation($entre){
-        $entre=trim($entre);
         $entre=strip_tags($entre);
+        $entre=trim($entre);
         // $entre = htmlspecialchars($entre, ENT_QUOTES, 'UTF-8');
         return $entre;
     }

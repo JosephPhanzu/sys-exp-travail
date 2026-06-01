@@ -1,7 +1,6 @@
 <?php
     
-    use App\Abonne;
-    use App\Agent;
+    use App\Utilisateurs;
     use App\Permission;
     
     require_once __DIR__ . '/../function.php';
@@ -13,38 +12,36 @@
         
         if (isset($email) && isset($mdp)) {
             if (!empty($email) && !empty($mdp)) {
-                if (preg_match('/(@snel.org.cd)$/i', $email)) :
-                    new Abonne();
+                if (preg_match('/(@gmail.com)$/i', $email)) :
+                    new Utilisateurs();
                     $permission = new Permission();
 
-                    $loginStatus = Abonne::getLoginAttemptStatus($email, 'backoffice_login');
+                    $loginStatus = Utilisateurs::getLoginAttemptStatus($email, 'backoffice_login');
                     if ($loginStatus['locked']) {
-                        $remainingTime = Abonne::formatRemainingLockTime($loginStatus['remaining_seconds']);
+                        $remainingTime = Utilisateurs::formatRemainingLockTime($loginStatus['remaining_seconds']);
                         messageServer('error', 'Compte temporairement bloqué apres plusieurs tentatives. Reessayez dans ' . $remainingTime . '.');
                     }
                     
-                    $agent_info = Agent::login($email, $mdp);
-                    $abonne_info = Abonne::login($email, $mdp);
+                    $user_info = Utilisateurs::login($email, $mdp);
 
-                    if (!empty($agent_info) || !empty($abonne_info)) :
+                    if (!empty($user_info)) :
 
-                        $role = !empty($agent_info) ? 'agent' : 'abonne';
-                        $utilisateur_info = !empty($agent_info) ? $agent_info : $abonne_info;
+                        $role = $user_info['role'] ?? null;
 
-                        if (!($permission->getUser_per($utilisateur_info['code']))) :
+                        if (!($permission->getUser_per($user_info['code']))) :
                             messageServer('error', 'Vous n\'avez pas le droit de vous connecter veillez vous adresser au près de l\'administrateur!!');
                         endif;
                         
                         $userData = [
-                            'code' => $utilisateur_info['code'],
-                            'nom' => $utilisateur_info['nom'],
-                            'email' => $utilisateur_info['email'] ?? null,
+                            'code' => $user_info['code'],
+                            'nom' => $user_info['prenom'] . ' ' . $user_info['nom'],
+                            'email' => $user_info['email'] ?? null,
                             'role' => $role,
                         ];
                         $session->login($userData);
-                        Abonne::clearLoginAttempt($email, 'backoffice_login');
+                        Utilisateurs::clearLoginAttempt($email, 'backoffice_login');
 
-                        $route = '/dashboard';
+                        $route = $role === 'admin' ? '/dashboard' : '/consultation';
 
                         echo json_encode([
                             'status' => 'success',
@@ -54,10 +51,10 @@
                         exit;
                     endif;
 
-                    $loginStatus = Abonne::recordFailedLoginAttempt($email, 'backoffice_login');
+                    $loginStatus = Utilisateurs::recordFailedLoginAttempt($email, 'backoffice_login');
 
                     if ($loginStatus['locked']) {
-                        $remainingTime = Abonne::formatRemainingLockTime($loginStatus['remaining_seconds']);
+                        $remainingTime = Utilisateurs::formatRemainingLockTime($loginStatus['remaining_seconds']);
                         messageServer('error', 'Trop de tentatives de connexion. Reessayez dans ' . $remainingTime . '.');
                     }
 

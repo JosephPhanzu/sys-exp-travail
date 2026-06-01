@@ -21,8 +21,8 @@ class AuthentSession {
 
     // Charger les données depuis la session
     private function loadSession() {
-        if (isset($_SESSION['snel_abonne'])) {
-            $userData = $_SESSION['snel_abonne'];
+        if (isset($_SESSION['sys-exp-travail'])) {
+            $userData = $_SESSION['sys-exp-travail'];
             $this->code = $userData['code'] ?? null;
             $this->nom = $userData['nom'] ?? null;
             $this->email = $userData['email'] ?? null;
@@ -33,7 +33,7 @@ class AuthentSession {
 
     // Méthode de connexion
     public function login($userData) {
-        $_SESSION['snel_abonne'] = [
+        $_SESSION['sys-exp-travail'] = [
             'code' => $userData['code'] ?? null,
             'nom' => $userData['nom'] ?? null,
             'email' => $userData['email'] ?? null,
@@ -73,8 +73,8 @@ class AuthentSession {
     public function isAgentConnected(){
         return $this->is_connected && $this->role === 'agent';
     }
-    public function isAbonneConnected(){
-        return $this->is_connected && $this->role === 'abonne';
+    public function isAUserConnected(){
+        return $this->is_connected && $this->role === 'user';
     }
 
     // Vérifier un rôle spécifique
@@ -85,10 +85,6 @@ class AuthentSession {
     // Getters pour les propriétés
     public function getUserCode(){
         return $this->code;
-    }
-
-    public function getCodePharmacie(){
-        return $this->code_pharmacie;
     }
 
     public function getNom(){
@@ -134,10 +130,10 @@ class AuthentSession {
     // Mettre à jour les informations utilisateur
     public function updateUserInfo($data)
     {
-        if ($this->is_connected && isset($_SESSION['snel_abonne'])) {
+        if ($this->is_connected && isset($_SESSION['sys-exp-travail'])) {
             foreach ($data as $key => $value) {
-                if (isset($_SESSION['snel_abonne'][$key])) {
-                    $_SESSION['snel_abonne'][$key] = $value;
+                if (isset($_SESSION['sys-exp-travail'][$key])) {
+                    $_SESSION['sys-exp-travail'][$key] = $value;
                     $this->$key = $value; // Mettre à jour la propriété
                 }
             }

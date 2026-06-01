@@ -1,220 +1,229 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.2, user-scalable=yes">
-  <title>SNEL Boma • Nzadi — Authentification Agent</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Font Awesome 6 pour les icônes -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Alpine.js pour la réactivité -->
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-  <!-- CDN jquery -->
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <style>
-    /* Polices et transitions douces */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #0f1d3a 0%, #1e3a8a 50%, #0f1d3a 100%);
-      min-height: 100vh;
-    }
-    /* Dégradé subtil pour le fond de carte */
-    .card-auth {
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    }
-    /* Animation loader */
-    .loader {
-      border-top-color: #1E3A8A;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    /* Transitions pour les formulaires */
-    .form-enter { opacity: 0; transform: translateX(20px); }
-    .form-enter-active { opacity: 1; transform: translateX(0); transition: all 0.3s ease; }
-    .form-leave { opacity: 1; transform: translateX(0); }
-    .form-leave-active { opacity: 0; transform: translateX(-20px); transition: all 0.3s ease; }
-    
-    /* Effet focus personnalisé */
-    input:focus {
-      border-color: #F59E0B;
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
-    }
-    /* Badge rôle */
-    .role-badge {
-      background: linear-gradient(135deg, #1E3A8A, #16A34A);
-    }
-    .error {
-      background-color: #FEE2E2;
-      border-color: #FECACA;
-      color: #B91C1C;
-    }
-    .success {
-      background-color: #ECFDF5;
-      border-color: #A7F3D0;
-      color: #065F46;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Connexion - Système Expert Droit du Travail</title>
+    <!-- Tailwind CSS + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- CDN axios -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Alpine.js -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a',
+                        secondary: '#4f46e5',
+                        accent: '#6366f1',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.4s ease-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(20px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            transition: background-color 0.3s ease;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(0px);
+        }
+        .dark .glass-card {
+            background: rgba(31, 41, 55, 0.95);
+        }
+        .input-focus-ring:focus {
+            ring: 2px solid #4f46e5;
+            ring-offset: 2px;
+            outline: none;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake-animation {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
 </head>
-<body class="flex items-center justify-center p-4 min-h-screen">
-  
-  <!-- Container principal -->
-  <div class="w-full max-w-6xl mx-auto">
-    
-    <!-- Carte split sur desktop, empilée sur mobile -->
-    <div class="card-auth rounded-2xl overflow-hidden flex flex-col lg:flex-row shadow-2xl">
-      
-      <!-- ========== PARTIE GAUCHE : BRANDING ========== -->
-      <div class="lg:w-5/12 bg-gradient-to-br from-[#1E3A8A] via-[#1E3A8A] to-[#0f1d3a] p-8 lg:p-10 text-white flex flex-col justify-between relative overflow-hidden">
-        <!-- Éléments décoratifs -->
-        <div class="absolute top-0 right-0 w-40 h-40 bg-yellow-400 rounded-full opacity-10 -translate-y-10 translate-x-10"></div>
-        <div class="absolute bottom-0 left-0 w-32 h-32 bg-green-400 rounded-full opacity-10 translate-y-10 -translate-x-10"></div>
-        
-        <div class="relative z-10">
-          <!-- Logo et titre -->
-          <div class="flex items-center gap-3 mb-8">
-            <div class="w-12 h-12 bg-yellow-400 rounded-xl flex items-center justify-center text-[#1E3A8A] shadow-lg">
-              <i class="fas fa-bolt text-2xl"></i>
-            </div>
-            <div>
-              <h1 class="text-xl font-bold tracking-tight">SNEL BOMA</h1>
-              <p class="text-yellow-300 text-sm font-medium">Commune de Nzadi</p>
-            </div>
-          </div>
-          
-          <!-- Message de bienvenue -->
-          <h2 class="text-3xl lg:text-4xl font-bold mb-4 leading-tight">
-            Gestion des<br/>abonnés électriques
-          </h2>
-          <p class="text-blue-200 mb-6 text-sm leading-relaxed">
-            Portail sécurisé pour les agents de la Société Nationale d'Électricité.
-            Gérez les abonnements, la consommation et la facturation dans la commune de Nzadi.
-          </p>
-          
-          <!-- Icônes de fonctionnalités -->
-          <div class="space-y-3 mt-8">
-            <div class="flex items-center gap-3 text-blue-100">
-              <i class="fas fa-users w-5 text-yellow-400"></i>
-              <span class="text-sm">Gestion complète des abonnés</span>
-            </div>
-            <div class="flex items-center gap-3 text-blue-100">
-              <i class="fas fa-bolt w-5 text-yellow-400"></i>
-              <span class="text-sm">Suivi de consommation en temps réel</span>
-            </div>
-            <div class="flex items-center gap-3 text-blue-100">
-              <i class="fas fa-file-invoice w-5 text-yellow-400"></i>
-              <span class="text-sm">Facturation automatisée</span>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Pied de page branding -->
-        <div class="relative z-10 mt-8 text-xs text-blue-300 border-t border-white/10 pt-4">
-          <i class="far fa-shield-alt mr-1"></i> Connexion sécurisée • v2.0
-        </div>
-      </div>
-      
-      <!-- ========== PARTIE DROITE : FORMULAIRES ========== -->
-      <div class="lg:w-7/12 p-8 lg:p-12 bg-white">
-        
-        <!-- Conteneur des formulaires avec Alpine.js -->
-        <div class="max-w-md mx-auto">
-          
-          <!-- ========== FORMULAIRE DE CONNEXION ========== -->
-          <div x-show="currentView === 'login'" x-transition:enter="form-enter" x-transition:enter-active="form-enter-active">
-            <div class="text-center mb-8">
-              <h2 class="text-2xl font-bold text-gray-800">Connexion</h2>
-              <p class="text-gray-500 text-sm mt-1">Accédez à votre tableau de bord</p>
-            </div>
+<body class="bg-gradient-to-br from-slate-50 via-indigo-50 to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-6xl mx-auto">
+        <div class="flex flex-col lg:flex-row bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden animate-fade-in">
             
-            <!-- Message d'erreur -->
-            <div id="info" class="d-none py-3 px-4 rounded-lg" x-show="errorMessage" 
-                 class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4 flex items-center gap-2 text-sm"
-                 x-transition>
-              <!-- <i class="fas fa-exclamation-circle"></i> -->
-              <span x-text="errorMessage"></span>
-            </div>
-            
-            <form id="form-login" class="space-y-5">
-              <!-- Email -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Email professionnel</label>
-                <div class="relative">
-                  <i class="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                  <input 
-                    type="email" 
-                    x-model="loginForm.email" 
-                    required
-                    name="email"
-                    placeholder="agent@snel.cd"
-                    class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none transition"
-                  >
+            <!-- Left Panel - Branding & Illustration -->
+            <div class="lg:w-1/2 bg-gradient-to-br from-primary to-secondary p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mt-32 -mr-32"></div>
+                <div class="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -mb-24 -ml-24"></div>
+                
+                <div class="relative z-10">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                            <i class="fas fa-gavel text-white text-2xl"></i>
+                        </div>
+                        <span class="text-white font-bold text-2xl">Lex<span class="font-light">Expert</span></span>
+                    </div>
+                    
+                    <h1 class="text-white text-3xl lg:text-4xl font-bold leading-tight mb-4">
+                        Système Expert<br>
+                        <span class="text-indigo-200">Droit du Travail</span>
+                    </h1>
+                    <p class="text-indigo-100 text-lg mb-8 leading-relaxed">
+                        Accédez à une base juridique complète, des analyses précises et des recommandations fiables pour tous vos besoins en droit du travail.
+                    </p>
+                    
+                    <div class="space-y-4 mt-8">
+                        <div class="flex items-center gap-3 text-white/90">
+                            <i class="fas fa-check-circle text-indigo-300"></i>
+                            <span>Base officielle du Code du travail</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-white/90">
+                            <i class="fas fa-check-circle text-indigo-300"></i>
+                            <span>Consultation juridique intelligente</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-white/90">
+                            <i class="fas fa-check-circle text-indigo-300"></i>
+                            <span>Analyses personnalisées</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-white/90">
+                            <i class="fas fa-check-circle text-indigo-300"></i>
+                            <span>Mise à jour continue des lois</span>
+                        </div>
+                    </div>
                 </div>
-              </div>
-              
-              <!-- Mot de passe -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Mot de passe</label>
-                <div class="relative">
-                  <i class="fas fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                  <input 
-                    :type="showPassword ? 'text' : 'password'"
-                    type="password"
-                    x-model="loginForm.password" 
-                    required
-                    name="mdp"
-                    placeholder="••••••••"
-                    class="w-full pl-10 pr-12 py-3 border border-gray-300 rounded-xl text-sm focus:outline-none transition"
-                  >
-                  <button 
-                    type="button" 
-                    @click="showPassword = !showPassword"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    <i class="fas" :class="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
-                  </button>
+                
+                <div class="relative z-10 mt-12">
+                    <div class="flex -space-x-2">
+                        <div class="w-8 h-8 rounded-full bg-indigo-300 flex items-center justify-center text-xs font-bold text-indigo-800">JD</div>
+                        <div class="w-8 h-8 rounded-full bg-blue-300 flex items-center justify-center text-xs font-bold text-blue-800">MC</div>
+                        <div class="w-8 h-8 rounded-full bg-purple-300 flex items-center justify-center text-xs font-bold text-purple-800">AL</div>
+                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs">+2k</div>
+                    </div>
+                    <p class="text-indigo-200 text-sm mt-3">Rejoint par plus de 2000 professionnels</p>
                 </div>
-              </div>
-              
-              <!-- Se souvenir + Mot de passe oublié -->
-              <div class="flex items-center justify-between text-sm">
-                <label class="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" x-model="loginForm.remember" class="rounded border-gray-300 text-yellow-500 focus:ring-yellow-400">
-                  <span class="text-gray-600">Se souvenir de moi</span>
-                </label>
-                <button type="button" @click="currentView = 'forgot'" class="text-[#1E3A8A] hover:text-yellow-600 font-medium">
-                  Mot de passe oublié ?
-                </button>
-              </div>
-              
-              <!-- Bouton connexion -->
-              <button 
-                type="submit"
-                :disabled="isLoading"
-                class="w-full bg-gradient-to-r from-[#1E3A8A] to-[#6E3A8C] hover:from-[#1E3A8A] hover:to-yellow-800 text-white py-3 rounded-xl font-semibold shadow-lg transition-all flex items-center justify-center gap-2"
-              >
-                <span x-show="!isLoading">Se connecter</span>
-                <span x-show="isLoading" class="btn-connect w-5 h-5 border-2 border-white border-t-transparent rounded-full hidden"></span>
-                <i x-show="!isLoading" class="fas fa-arrow-right"></i>
-              </button>
-            </form>
+            </div>
             
-          </div>
-          
+            <!-- Right Panel - Login Form -->
+            <div class="lg:w-1/2 p-8 lg:p-12 flex flex-col justify-center">
+                <div class="mb-8 text-center lg:text-left">
+                    <h2 class="text-2xl lg:text-3xl font-bold text-gray-800 dark:text-white">Bienvenue</h2>
+                    <p class="text-gray-500 dark:text-gray-400 mt-2">Connectez-vous pour accéder à votre espace juridique</p>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="form-login" class="space-y-6">
+                    <!-- Email / Identifiant -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            <i class="fas fa-envelope mr-2 text-indigo-500"></i>Email professionnel
+                        </label>
+                        <div class="relative">
+                            <input type="email" id="email" name="email" 
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                   placeholder="jean.dupont@lexpert.fr">
+                            <i class="fas fa-user absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Mot de passe -->
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                <i class="fas fa-lock mr-2 text-indigo-500"></i>Mot de passe
+                            </label>
+                            <a href="#" class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">Mot de passe oublié?</a>
+                        </div>
+                        <div class="relative">
+                            <input type="password" id="password" name="mdp" 
+                                   class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+                                   placeholder="••••••••">
+                            <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-indigo-600">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Remember me & Demo access -->
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" class="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500">
+                            <span class="text-sm text-gray-600 dark:text-gray-400">Se souvenir de moi</span>
+                        </label>
+                        <button type="button" id="demoAccessBtn" class="text-sm text-indigo-600 dark:text-indigo-400 hover:underline">
+                            <i class="fas fa-flask mr-1"></i>Accès démo
+                        </button>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button type="submit" id="loginBtn" class="w-full bg-gradient-to-r from-primary to-secondary hover:from-indigo-700 hover:to-indigo-700 text-white font-semibold py-3 rounded-xl transition-all duration-300 transform hover:scale-[1.02] shadow-lg flex items-center justify-center gap-2">
+                        <i class="fas fa-arrow-right-to-bracket"></i>
+                        Se connecter
+                    </button>
+                    
+                    <!-- Error Message -->
+                    <div id="errorMessage" class="hidden text-red-600 dark:text-red-400 text-sm text-center p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <span id="errorText">Identifiants incorrects</span>
+                    </div>
+                    
+                    <!-- Alternative login options -->
+                    <div class="relative my-6">
+                        <div class="absolute inset-0 flex items-center">
+                            <div class="w-full border-t border-gray-300 dark:border-gray-600"></div>
+                        </div>
+                        <div class="relative flex justify-center text-sm">
+                            <span class="px-4 bg-white dark:bg-gray-800 text-gray-500">Ou continuer avec</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" class="flex items-center justify-center gap-2 py-2.5 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                            <i class="fab fa-google text-red-500"></i>
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Google</span>
+                        </button>
+                        <button type="button" class="flex items-center justify-center gap-2 py-2.5 border border-gray-300 dark:border-gray-600 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition">
+                            <i class="fab fa-microsoft text-blue-600"></i>
+                            <span class="text-sm text-gray-700 dark:text-gray-300">Microsoft</span>
+                        </button>
+                    </div>
+                    
+                    <p class="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
+                        Pas encore de compte? 
+                        <button href="#" id="signupLink" @click="showSignupForm()" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Créer un compte</button>
+                    </p>
+                    
+                    <p class="text-center text-xs text-gray-400 mt-4">
+                        En vous connectant, vous acceptez nos 
+                        <a href="#" class="underline">Conditions d'utilisation</a> et 
+                        <a href="#" class="underline">Politique de confidentialité</a>
+                    </p>
+                </form>
+            </div>
         </div>
-      </div>
+        
+        <!-- Footer note -->
+        <div class="text-center text-gray-400 text-sm mt-6">
+            <i class="fas fa-shield-alt"></i> Sécurisé par LexExpert - Tous droits réservés © 2025
+        </div>
     </div>
-  </div>
 
-  <!-- Axios CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/axios@1.9.0/dist/axios.min.js"></script>
-
-  <script>
+    <script>
       // lucide.createIcons();
 
       $(document).ready(function(){
@@ -222,7 +231,6 @@
           $(document).on('submit', '#form-login', async function(e) {
               e.preventDefault();
               formData = new FormData(this);
-
               const res = await axios.post('/login', formData);
               // const [status, message] = res.data;
               console.log(res.data.message);
@@ -232,104 +240,217 @@
                   window.location.replace(res.data.route);
               } else {
                   $('#info').addClass('error').hide().fadeIn("slow");
+                  showError(res.data.message);
               }
-              $('#info').html(res.data.message);
+              
           })
 
       })
   </script>
 
-  <script>
-    // function authApp() {
-    //   return {
-    //     // Vue actuelle : login, register, forgot
-    //     currentView: 'login',
-    //     // Formulaires
-    //     loginForm: {
-    //       email: '',
-    //       password: '',
-    //       remember: false
-    //     },
-    //     forgotEmail: '',
+    <script>
         
-    //     // États
-    //     showPassword: false,
-    //     isLoading: false,
-    //     errorMessage: '',
-    //     successMessage: '',
+        // Switch to create account form (simulé pour l'instant)
+        function showSignupForm() {
+            // Remplace le formulaire de login par un message d'inscription (simulé) en utialisant alpine.js pour une transition fluide
+            alert("La fonctionnalité d'inscription est actuellement en développement. Veuillez contacter l'administrateur pour créer un compte.");
+            const form = document.getElementById('loginForm');
+            if (form) {
+                form.innerHTML = `
+                    <div class="text-center py-12">
+                        <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-4">Formulaire d'inscription</h2>
+                        <p class="text-gray-500 dark:text-gray-400 mb-8">Cette fonctionnalité est en cours de développement. Contactez l'administrateur pour créer un compte.</p>
+                        <button onclick="location.reload()" class="mt-4 bg-gradient-to-r from-primary to-secondary hover:from-indigo-700 hover:to-indigo-700 text-white font-semibold py-2 px-4 rounded-xl transition-all duration-300">
+                            <i class="fas fa-arrow-left mr-2"></i>Retour à la connexion
+                        </button>
+                    </div>
+                `;
+            }
+        }
         
-    //     // Gestion de la connexion
-    //     handleLogin() {
-    //       this.clearMessages();
-          
-    //       // Validation basique
-    //       if (!this.loginForm.email || !this.loginForm.password) {
-    //         this.errorMessage = 'Veuillez remplir tous les champs.';
-    //         return;
-    //       }
-          
-    //       if (!this.isValidEmail(this.loginForm.email)) {
-    //         this.errorMessage = 'Format d\'email invalide.';
-    //         return;
-    //       }
-          
-    //       this.isLoading = false;
-          
-    //       // Simulation d'appel API
-    //       setTimeout( async (e) => {
+        // Stockage du thème (optionnel pour persistance après login)
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+        
+        // Gestion du dark mode sur la page login
+        function initLoginDarkMode() {
+            if (darkMode) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+        
+        // Toggle password visibility
+        function setupPasswordToggle() {
+            const toggleBtn = document.getElementById('togglePassword');
+            const passwordInput = document.getElementById('password');
+            if (toggleBtn && passwordInput) {
+                toggleBtn.addEventListener('click', () => {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+                    toggleBtn.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+                });
+            }
+        }
+        
+        // Afficher erreur avec animation
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            if (errorDiv && errorText) {
+                errorText.textContent = message;
+                errorDiv.classList.remove('hidden');
+                errorDiv.classList.add('shake-animation');
+                setTimeout(() => {
+                    errorDiv.classList.remove('shake-animation');
+                }, 400);
+                
+                // Auto-hide after 4 seconds
+                setTimeout(() => {
+                    errorDiv.classList.add('hidden');
+                }, 6000);
+            }
+        }
+        
+        // Fonction de validation email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        
+        
+        // Accès démo (remplit automatiquement les identifiants)
+        function setupDemoAccess() {
+            const demoBtn = document.getElementById('demoAccessBtn');
+            if (demoBtn) {
+                demoBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const emailInput = document.getElementById('email');
+                    const passwordInput = document.getElementById('password');
+                    if (emailInput && passwordInput) {
+                        emailInput.value = VALID_CREDENTIALS.email;
+                        passwordInput.value = VALID_CREDENTIALS.password;
+                        // Animation de succès
+                        emailInput.classList.add('ring-2', 'ring-green-400');
+                        passwordInput.classList.add('ring-2', 'ring-green-400');
+                        setTimeout(() => {
+                            emailInput.classList.remove('ring-2', 'ring-green-400');
+                            passwordInput.classList.remove('ring-2', 'ring-green-400');
+                        }, 1000);
+                        // Option auto-submit
+                        const confirmAuto = confirm("Identifiants pré-remplis. Souhaitez-vous vous connecter automatiquement ?");
+                        if (confirmAuto) {
+                            handleLogin(VALID_CREDENTIALS.email, VALID_CREDENTIALS.password);
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Gestion inscription simulée
+        function setupSignupLink() {
+            const signupLink = document.getElementById('signupLink');
+            if (signupLink) {
+                signupLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                });
+            }
+        }
+        
+        // Animation et gestion du formulaire
+        function initLoginForm() {
+            const form = document.getElementById('loginForm');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('email').value.trim();
+                    const password = document.getElementById('password').value;
+                    handleLogin(email, password);
+                });
+            }
+        }
+        
+        // Background particles effect (optional - juste pour l'esthétique)
+        function addBackgroundDecorations() {
+            // Crée des éléments décoratifs flottants
+            const body = document.body;
+            const colors = ['#4f46e5', '#6366f1', '#818cf8', '#1e3a8a'];
+            for (let i = 0; i < 6; i++) {
+                const div = document.createElement('div');
+                div.classList.add('fixed', 'rounded-full', 'opacity-10', 'pointer-events-none');
+                div.style.width = Math.random() * 200 + 50 + 'px';
+                div.style.height = div.style.width;
+                div.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                div.style.bottom = Math.random() * 100 + '%';
+                div.style.left = Math.random() * 100 + '%';
+                div.style.zIndex = '-1';
+                div.style.animation = `pulse ${Math.random() * 5 + 3}s infinite`;
+                document.body.appendChild(div);
+            }
+        }
+        
+        
+        // Ajouter un raccourci clavier (Entrée)
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') {
+                    const form = document.getElementById('loginForm');
+                    if (form && !document.getElementById('loginBtn').disabled) {
+                        form.dispatchEvent(new Event('submit'));
+                    }
+                }
+            });
+        }
+        
+        // Gestion du thème dark/light sur la page login (toggle manuel optionnel)
+        function addThemeToggle() {
+            // Ajouter un bouton flottant pour changer de thème sur la page login
+            const themeBtn = document.createElement('button');
+            themeBtn.id = 'loginThemeToggle';
+            themeBtn.className = 'fixed bottom-6 right-6 z-50 bg-white dark:bg-gray-800 p-3 rounded-full shadow-lg hover:shadow-xl transition-all border border-gray-200 dark:border-gray-700';
+            themeBtn.innerHTML = darkMode ? '<i class="fas fa-sun text-yellow-500 text-xl"></i>' : '<i class="fas fa-moon text-indigo-600 text-xl"></i>';
+            themeBtn.onclick = () => {
+                darkMode = !darkMode;
+                localStorage.setItem('darkMode', darkMode);
+                if (darkMode) {
+                    document.documentElement.classList.add('dark');
+                    themeBtn.innerHTML = '<i class="fas fa-sun text-yellow-500 text-xl"></i>';
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    themeBtn.innerHTML = '<i class="fas fa-moon text-indigo-600 text-xl"></i>';
+                }
+            };
+            document.body.appendChild(themeBtn);
+        }
+        
+        // Initialisation complète
+        function init() {
+            initLoginDarkMode();
+            setupPasswordToggle();
+            initLoginForm();
+            setupDemoAccess();
+            setupSignupLink();
+            setupKeyboardShortcuts();
+            // checkAlreadyLoggedIn();
+            addThemeToggle();
+            addBackgroundDecorations();
             
-    //         e.preventDefault();
-    //             formData = new FormData();
-    //             formData.append('email', this.loginForm.email);
-    //             formData.append('password', this.loginForm.password);
-    //             alert('login');
-    //             const res = await axios.post('/login', formData);
-    //             // const [status, message] = res.data;
-    //             console.log(res.data.message);
-    //             // $('.btn-connect').addClass('loader');
-    //             // $('.btn-connect').removeClass('hidden');
-    //             $('#info').removeClass('d-none success error');
-    //             if (res.data.status === 'success') {
-
-    //               // Gestion "Se souvenir de moi"
-    //               if (this.loginForm.remember) {
-    //                 localStorage.setItem('snel_remember', 'true');
-    //               } else {
-    //                 localStorage.removeItem('snel_remember');
-    //               }
-
-    //               $('#info').addClass('success').hide().fadeIn("slow");
-    //               // window.location.replace(res.data.route);
-    //             } else {
-    //                 // // $('.btn-connect').removeClass('loader')
-    //                 $('#info').addClass('error').hide().fadeIn("slow");
-    //             }
-    //             $('#info').html(res.data.message);
-              
-    //       }, 1200);
-    //     },
+            // Effet de focus sur les inputs
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    input.parentElement?.classList.add('ring-2', 'ring-indigo-300/50', 'rounded-xl');
+                });
+                input.addEventListener('blur', () => {
+                    input.parentElement?.classList.remove('ring-2', 'ring-indigo-300/50');
+                });
+            });
+        }
         
-    //     // Utilitaire validation email
-    //     isValidEmail(email) {
-    //       const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    //       return re.test(email);
-    //     },
-        
-    //     // Nettoyer les messages
-    //     clearMessages() {
-    //       this.errorMessage = '';
-    //       this.successMessage = '';
-    //     },
-        
-    //     // Observer les changements de vue pour nettoyer
-    //     init() {
-    //       this.$watch('currentView', () => {
-    //         this.clearMessages();
-    //         this.isLoading = false;
-    //       });
-    //     }
-    //   }
-    // }
-  </script>
+        // Lancer l'initialisation
+        init();
+    </script>
 </body>
 </html>
